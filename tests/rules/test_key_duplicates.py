@@ -173,6 +173,18 @@ class KeyDuplicatesTestCase(RuleTestCase):
         self.check('---\n'
                    '[a, b, c]]\n', conf, problem=(2, 10, 'syntax'))
 
+    def test_anchored_keys(self):
+        conf = 'key-duplicates: enable'
+        self.check('---\n'
+                   '&name address: first\n'
+                   'address: second\n'
+                   'copy: *name\n', conf, problem=(3, 1))
+        self.check('---\n'
+                   '{key: first, &k key: second}\n', conf, problem=(2, 17))
+        self.check('---\n'
+                   'key: &k other\n'
+                   'other: *k\n', conf)
+
     def test_key_tokens_in_flow_sequences(self):
         conf = 'key-duplicates: enable'
         self.check('---\n'

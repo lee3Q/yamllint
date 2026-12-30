@@ -122,8 +122,11 @@ def check(conf, token, prev, next, nextnext, context):
                             yaml.FlowSequenceEndToken)):
         if len(context['stack']) > 0:
             context['stack'].pop()
-    elif (isinstance(token, yaml.KeyToken) and
-          isinstance(next, yaml.ScalarToken)):
+    elif isinstance(token, yaml.KeyToken):
+        if isinstance(next, yaml.AnchorToken):
+            next = nextnext
+        if not isinstance(next, yaml.ScalarToken):
+            return
         # This check is done because KeyTokens can be found inside flow
         # sequences... strange, but allowed.
         if len(context['stack']) > 0 and context['stack'][-1].type == MAP:
