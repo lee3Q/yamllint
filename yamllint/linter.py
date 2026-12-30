@@ -210,14 +210,14 @@ def _run(buffer, conf, filepath):
     syntax_error = get_syntax_error(buffer)
 
     for problem in get_cosmetic_problems(buffer, conf, filepath):
-        # Insert the syntax error (if any) at the right place...
-        if (syntax_error and syntax_error.line <= problem.line and
-                syntax_error.column <= problem.column):
+        if syntax_error and syntax_error.line < problem.line:
             yield syntax_error
-
-            # Discard the problem since it is at the same place as the syntax
-            # error and is probably redundant (and maybe it's just a 'warning',
-            # in which case the script won't even exit with a failure status).
+            syntax_error = None
+        elif (syntax_error and syntax_error.line == problem.line and
+              syntax_error.column <= problem.column):
+            # Keep suppressing a potentially redundant diagnostic on the
+            # same line as the syntax error.
+            yield syntax_error
             syntax_error = None
             continue
 

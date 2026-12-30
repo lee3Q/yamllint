@@ -33,6 +33,23 @@ class YamlLintTestCase(RuleTestCase):
                    'doc: ument\n'
                    '...\n', None, problem=(3, 1))
 
+    def test_syntax_error_before_trailing_spaces(self):
+        self.check('---\n'
+                   'a: b: c\n'
+                   'long: value  \n', None,
+                   problem1=(2, 5),
+                   problem2=(3, 12, 'trailing-spaces'))
+        self.check('---\n'
+                   'long: value: c\n'
+                   'a: b  \n', None,
+                   problem1=(2, 12),
+                   problem2=(3, 5, 'trailing-spaces'))
+
+    def test_syntax_error_at_trailing_spaces(self):
+        self.check('---\n'
+                   'a: b\n'
+                   '\t\n', None, problem=(3, 1))
+
     def test_non_printable_characters(self):
         # PyYAML rejects non-printable characters (control characters such as
         # NUL or DEL) with a ReaderError, which is a YAMLError but not a
